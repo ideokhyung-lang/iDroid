@@ -16,8 +16,43 @@ final class FirmwareStorage {
     private FirmwareStorage() { }
 
     static File dir(Context context) {
+        return dir(context, Device.current(context));
+    }
+
+    static File dir(Context context, Device device) {
         File removable = removableBase(context);
-        return new File(removable != null ? removable : Kernel.home(context), "firmware");
+        if (removable == null) return new File(device.home(context), "firmware");
+        String relative = context.getFilesDir().toPath()
+                .relativize(device.home(context).toPath()).toString();
+        return new File(new File(removable, relative), "firmware");
+    }
+
+    /** Move a device's removable download aside on the same volume for deferred deletion. */
+    static void moveToTrash(Context context, Device device) {
+        File firmware = dir(context, device);
+        if (!removable(context) || !firmware.exists()) return;
+        File trash = new File(firmware.getParentFile(), "firmware.deleting");
+        FirmwareInstall.deleteTree(trash);
+        if (!firmware.renameTo(trash)) {
+            // If the card is read-only or the rename fails, leave the data intact.
+            android.util.Log.w("iDroid", "cannot move removable firmware aside: " + firmware);
+        }
+    }
+
+    static boolean finishDeleting(Context context) {
+        boolean ok = true;
+        File[] volumes = context.getExternalFilesDirs(null);
+        if (volumes == null) return true;
+        for (File volume : volumes) {
+            if (volume == null || !Environment.isExternalStorageRemovable(volume)) continue;
+            for (Device device : Device.listed()) {
+                String relative = context.getFilesDir().toPath()
+                        .relativize(device.home(context).toPath()).toString();
+                File trash = new File(new File(volume, relative), "firmware.deleting");
+                if (trash.exists() && !FirmwareInstall.deleteTree(trash)) ok = false;
+            }
+        }
+        return ok;
     }
 
     static boolean removable(Context context) {
