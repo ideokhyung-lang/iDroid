@@ -773,12 +773,9 @@ final class Kernel {
                 IosFiles.rootsChanged(c);
             }
         }
-        return moved;
-    }
-
-    /** Deletes what deleteSystem moved aside, a deletion an ended app left too; returns whether all is gone. */
+        FirmwareStorage.moveToTrash(c, d);\n        return moved;\n    }\n\n    /** Deletes what deleteSystem moved aside, a deletion an ended app left too; returns whether all is gone. */
     static boolean finishDeleting(Context c) {
-        return FirmwareInstall.deleteTree(trash(c));
+        return FirmwareInstall.deleteTree(trash(c)) && FirmwareStorage.finishDeleting(c);
     }
 
     /** Whether ikernel.args leaves the app's own panel socket enabled. */
