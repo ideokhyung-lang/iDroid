@@ -99,7 +99,7 @@ final class FirmwareDownload {
     }
 
     static File dir(Context c) {
-        return new File(Kernel.home(c), "firmware");
+        return FirmwareStorage.dir(c);
     }
 
     /** Where a member goes, whole and checked. */
