@@ -24,6 +24,11 @@ final class FirmwareStorage {
         return removableBase(context) != null;
     }
 
+    static long availableBytes(Context context) {
+        File base = removableBase(context);
+        return base == null ? 0 : new File(base, "firmware").getUsableSpace();
+    }
+
     private static File removableBase(Context context) {
         File[] dirs = context.getExternalFilesDirs(null);
         if (dirs == null) return null;
