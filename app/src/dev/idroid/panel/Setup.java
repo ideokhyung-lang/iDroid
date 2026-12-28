@@ -197,7 +197,14 @@ final class Setup {
 
     /** For testing the guide on a device without the room: a file `setup-ignore-space` beside the root. */
     static boolean storageOk(Context c) {
-        return storageOk(c, storageNeeded(c));
+        if (Kernel.hasFirmware(c) || new File(Kernel.home(c), "setup-ignore-space").exists()) return true;
+        if (FirmwareStorage.removable(c)) {
+            long have = Math.max(0L, Math.min(FirmwareDownload.have(c), FirmwareDownload.total(c)));
+            long downloadLeft = FirmwareDownload.total(c) - have;
+            return freeStorage(c) >= storageNeededLocal(c)
+                    && FirmwareStorage.availableBytes(c) >= downloadLeft;
+        }
+        return freeStorage(c) >= storageNeeded(c);
     }
 
     /** Room to install from an IPSW on the phone (storageNeededLocal). */
