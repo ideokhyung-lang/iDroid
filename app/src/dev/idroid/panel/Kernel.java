@@ -773,7 +773,11 @@ final class Kernel {
                 IosFiles.rootsChanged(c);
             }
         }
-        FirmwareStorage.moveToTrash(c, d);\n        return moved;\n    }\n\n    /** Deletes what deleteSystem moved aside, a deletion an ended app left too; returns whether all is gone. */
+        FirmwareStorage.moveToTrash(c, d);
+        return moved;
+    }
+
+    /** Deletes what deleteSystem moved aside, a deletion an ended app left too; returns whether all is gone. */
     static boolean finishDeleting(Context c) {
         return FirmwareInstall.deleteTree(trash(c)) && FirmwareStorage.finishDeleting(c);
     }
